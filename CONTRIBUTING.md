@@ -98,7 +98,7 @@ Then merge the branch into `main` in a Pull Request.
 The report on GitHub Pages is a copy of the rendered report in `docs/index.html`. Each time you re-render the report, copy it there again, commit, and push: 
 
 ``` bash
-cp analysis/tea-category-predictor.html docs/index.html`
+cp analysis/tea-category-predictor.html docs/index.html
 ```
 
 ## Reporting Bugs or Suggesting Changes

@@ -10,6 +10,7 @@
    - Fixed typos and grammar errors.
 
 ## Fixes from Peer Rreview
+
 - **Reviewer: @MasterJJJJ:** The statement that it always predicts oolong could be revised.
     Change "always" to "usually" in branch.
 - **Reviewer: @MasterJJJJ:** Updated NaN in table.
@@ -18,3 +19,7 @@
     Update the validation accuray for Validation Accuracy Comparison in the report to 40.7 by calling the value from the table.
 - **Reviewer: @ceilidhtorrance:** Updated README to include a Docker set up section for readers that may be unfamiliar with Docker.
 - **Reviewer: @audst:** Updated README's Summary section to include more accurate values for accuracy percentages.
+- **Reviewer: @audst:**: Added duplicate row checks in validation script, add to Methods section, and updated test score values as needed.
+
+## Other general fixes:
+- Fixed erroneous back-tick in `CONTRIBUTING.md` code block.

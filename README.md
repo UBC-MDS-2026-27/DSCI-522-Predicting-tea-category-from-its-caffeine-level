@@ -26,6 +26,18 @@ Before continuing, check the [Dependencies](#dependencies) section for how this 
 
 If this is your first time running the project, install and start [Docker](https://docs.docker.com/engine/install/) or [Docker Desktop](https://docs.docker.com/desktop/).
 
+### Before you start: install and start Docker
+
+You only need to do this once per computer. You also need [Git](https://git-scm.com/downloads) to clone the repository.
+
+**On Mac or Windows:**
+
+1. Download and install [Docker Desktop](https://docs.docker.com/desktop/) for your operating system. On Windows, let the installer turn on WSL 2 if it asks, and restart your computer if prompted.
+2. Open Docker Desktop and accept the terms of service. You can skip signing in.
+3. Wait until the status in the bottom-left corner of the Docker Desktop window shows **Engine running**. This can take a minute the first time. Docker Desktop must stay open while you run the commands below.
+
+### After Docker set up
+
 Then, clone this repository and move into it:
 
    ``` bash

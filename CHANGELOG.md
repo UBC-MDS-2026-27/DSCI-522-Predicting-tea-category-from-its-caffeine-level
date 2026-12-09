@@ -16,3 +16,4 @@
     Add `df.fillna("Not Evaluated")` in `analyze_model`.
 - **Reviewer: @MasterJJJJ:** Fixed mismatching mean validation accuracy.
     Update the validation accuray for Validation Accuracy Comparison in the report to 40.7 by calling the value from the table.
+- **Reviewer: @ceilidhtorrance:** Updated README to include a Docker set up section for readers that may be unfamiliar with Docker.

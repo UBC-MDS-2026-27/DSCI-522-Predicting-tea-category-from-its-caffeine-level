@@ -41,13 +41,13 @@ summary = pd.read_csv("./results/tables/eda_summary_table.csv", index_col=0)
 summary
 ```
 
-While everal tea categories have the same most frequent caffeine level, mean oxidation varies across categories (@tbl-eda-summary-table). This strongly suggests that models relying only on caffeine level will likely underfit.
+While several tea categories have the same most frequent caffeine level, mean oxidation varies across categories (@tbl-eda-summary-table). This strongly suggests that models relying only on caffeine level will likely underfit.
 
 While @tbl-eda-summary-table shows that several tea categories share the same most frequent caffeine level, looking only at the mode hides how categories overlap across the full distribution. To inspect the complete spread of caffeine levels across each tea category, each category count is plotted (@fig-caffeine_by_tea_category).
 
 ![Tea category distribution by caffeine level category.](../results/figures/caffeine_by_tea_category.png){#fig-caffeine_by_tea_category width="500px"}
 
-Caffeine level alone will not perform well as a predictor of caffeine class due to heavy class overlap. Notably, all eight tea categories appear in the moderate column, where Green Tea and Oolong Tea are most heavily concentrated (@fig-caffeine_by_tea_category).
+Caffeine level alone will not perform well as a predictor of tea category due to heavy class overlap. Notably, all eight tea categories appear in the moderate column, where Green Tea and Oolong Tea are most heavily concentrated (@fig-caffeine_by_tea_category).
 
 ## Baseline Model: Dummy Classifier
 
@@ -68,7 +68,7 @@ df.loc[["Dummy"]].drop(columns=["Test Score"]).round(3)
 
 ## Single-Feature Model: Decision Tree (Caffeine Level Only)
 
-Because our feature space has discrete ordinal levels and clear domain thresholds, a Decision Tree Classifier is a interpretable choice. To directly answer our research question, we first train a decision tree using **only** caffeine level while dropping all other features, tuning the tree depth by 3-fold cross-validation.
+Because our feature space has discrete ordinal levels and clear domain thresholds, a Decision Tree Classifier is an interpretable choice. To directly answer our research question, we first train a decision tree using **only** caffeine level while dropping all other features, tuning the tree depth by 3-fold cross-validation.
 
 ```{python}
 #| label: tbl-caffeine-model-score
@@ -80,7 +80,7 @@ df.loc[["Caffeine-Only Decision Tree"]].drop(columns=["Test Score"]).round(3)
 
 While using caffeine level to predict tea category increases validation accuracy to `{python} caf_score` from the baseline score of `{python} dummy_score`, the overall predictive performance remains weak (@tbl-caffeine-model-score). Caffeine level alone is insufficient to reliably distinguish between tea categories.
 
-## Full Mode: Decision Tree (All Features)
+## Full Model: Decision Tree (All Features)
 
 ```{python}
 #| label: tbl-full-model-score
@@ -140,8 +140,8 @@ The model with all features included shows a better performance on tea category 
 
 The 3-level caffeine category did not distinguish tea category well. From @tbl-caffeine-confusion-matrix it is clear that there is difficultly differentiating any tea from the oolong category based on caffeine level alone. Adding information about tea body and oxidation level improved the ability to accurately identify a tea category.
 
-For individuals looking to limit their caffeine intake, using tea categories alone may not be a precise proxy for caffeine content. Beyond variation in caffeine levels within a category, method of tea preparation also impacts available caffeine content [@Oliveira2012]. Tea drinkers may want to assess more characteristics of a tea when selecting a variety than simply the tea category or caffeine level. The oxidation level plays a large role in the flavour of a tea which may influence preferences in taste aside from caffeine content [@Chen2021]. For example, green teas have low oxidation levels because they are heat treated after harvest to kill the enzymes that complete the process while white and black teas have higher oxidation levels because they are allowed to dry naturally.
+For individuals looking to limit their caffeine intake, using tea categories alone may not be a precise proxy for caffeine content. Beyond variation in caffeine levels within a category, method of tea preparation also impacts available caffeine content [@Oliveira2012]. Tea drinkers may want to assess more characteristics of a tea when selecting a variety than simply the tea category or caffeine level. The oxidation level plays a large role in the flavour of a tea which may influence preferences in taste aside from caffeine content [@Chen2021]. For example, green teas have low oxidation levels because they are heat-treated after harvest to kill the enzymes that complete the process while white and black teas have higher oxidation levels because they are allowed to dry naturally.
 
 The results of the decision tree classifier confirmed our expectation that caffeine level would not predict tea category well. However, the analysis is limited by the coarseness of the caffeine categories and class imbalance favouring the moderate category. A more granular or even a numeric caffeine level could change the conclusion of this analysis. The dataset is relatively small with a fair bit of class imbalance which may hinder the performance of a decision tree classifier. Additional methods for weighting the classes may be difficult to implement given the size of some of the categories.
 
-Given the context of the introduction and the most common concern tea drinkers may have, it may be more valuable to further assess the efficacy of predicting caffeine-level from other tea factors. Oxidation level is a stronger single-feature candidate for predicting tea category because traditional tea classifications is closely related to oxidation ranges. For the future plan, fit a simple decision tree on each candidate feature separately using cross-validation, comparing accuracy against the baseline model.
+Given the context of the introduction and the most common concern tea drinkers may have, it may be more valuable to further assess the efficacy of predicting caffeine level from other tea factors. Oxidation level is a stronger single-feature candidate for predicting tea category because traditional tea classifications is closely related to oxidation ranges. In future work, fitting a simple decision tree on each candidate feature separately using cross-validation, comparing accuracy against the baseline model, would be our next step.

@@ -7,6 +7,7 @@
    - Summary sections: Updated both in `tea-category-predictor.qmd` and `README.md` to be one paragraph, removed list-like sentences, reordered and split long sentences.
    - Introduction section: Expanded introduction to define not well-known vocabulary for readers (e.g., caffiene level, body, oxidation level).
    - Baseline Model Methods section: Expanded this section to mention class imbalance and that our data split is stratified as our attempt handle this imbalance. 
+   - Fixed typos and grammar errors.
 
 ## Fixes from Peer Rreview
 - **Reviewer: @MasterJJJJ:** The statement that it always predicts oolong could be revised.

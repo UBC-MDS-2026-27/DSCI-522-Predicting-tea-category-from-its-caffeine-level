@@ -13,7 +13,13 @@ Tea is a major source of caffeine and is highly consumed in China. Caffeine inta
 
 In this project, we use a machine learning algorithm to predict a Chinese tea's category (for example green, oolong or black tea) given its caffeine level. Answering this question is important because it tests how reliable category is as a guide to caffeine. If caffeine level strongly predicts category, the two carry overlapping information and category is a reasonable shortcut. If it does not, the common rule of thumb is unreliable, and people limiting their caffeine should look for caffeine information directly rather than relying on tea type.
 
-To answer this question, we use The Chinese Tea Dataset [@ChinaTeaHouse]. It contains 136 named Chinese teas, such as Xi Hu Longjing and Menghai 7542, each described by 11 columns: an identifier, English and Chinese names, category, growing region, caffeine level, body, oxidation level, main flavour notes, a short written description and a tier. Caffeine level is recorded as one of three values: low, moderate or high. The target we want to predict is the tea's category, which has eight classes: green, white, yellow, oolong, black, dark, pu'er and scented tea.
+To answer this question, we use The Chinese Tea Dataset [@ChinaTeaHouse]. It contains 136 named Chinese teas, such as Xi Hu Longjing and Menghai 7542, each described by 11 columns: an identifier, English and Chinese names, category, growing region, caffeine level, body, oxidation level, main flavour notes, a short written description and a tier. The target we want to predict is the tea's category, which has eight classes: green, white, yellow, oolong, black, dark, pu'er and scented tea.
+
+Three of these columns are used as predictors in our models, and two of them may be unfamiliar to readers:
+
+- **Caffeine level** is a rough label for how much caffeine the brewed tea contains, recorded as low, moderate or high rather than as a measured amount.
+- **Body** describes how the tea feels in the mouth: how light or heavy, thin or full it seems when you drink it. A light-bodied tea feels close to water, while a full-bodied tea feels richer and thicker.
+- **Oxidation level** describes how much the tea leaves react with air during processing. Oxidation turns the leaves darker and changes their flavour from fresh and grassy towards malty and rich. Green teas are barely oxidised, oolong teas are partly oxidised, and black teas are almost fully oxidised.
 
 # Methods
 

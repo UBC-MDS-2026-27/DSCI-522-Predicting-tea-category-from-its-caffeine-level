@@ -51,9 +51,9 @@ Caffeine level alone will not perform well as a predictor of caffeine class due 
 
 ## Baseline Model: Dummy Classifier
 
-We chose **accuracy** as our evaluation metric because this is a multi-class classification where all tea categories are equally important. Unlike domains such as medical screening, incorrectly labeling one tea category as another has no asymmetric penalty.
+We chose **accuracy** as our evaluation metric because this is a multi-class classification where all tea categories are equally important. Unlike domains such as medical screening, incorrectly labeling one tea category as another has no asymmetric penalty. However, the tea categories are not evenly represented in the training data (@tbl-eda-summary-table): oolong is the most common category, while yellow and dark tea have only a handful of teas each. With imbalanced classes, a model can reach a moderate accuracy by mostly predicting the common categories and rarely predicting the rare ones. To account for this, we use a stratified train/test split so that every category appears in both sets in similar proportions, and we compare each model against a baseline that shows how much accuracy comes from the imbalance alone.
 
-To establish a performance benchmark, we first fit a dummy classifier that always predicts the most frequent tea category in the training set.
+To establish a performance benchmark, we first fit a dummy classifier that always predicts the most frequent tea category in the training set. This baseline is a dummy classifier that always predicts the most frequent tea category in the training set. Its accuracy equals the share of that category, so any useful model has to beat it.
 
 ```{python}
 #| label: tbl-dummy-score
@@ -64,7 +64,7 @@ dummy_score = round(float(df.loc["Dummy"]["CV Score"]),3)
 df.loc[["Dummy"]].drop(columns=["Test Score"]).round(3)
 ```
 
-@tbl-dummy-score shows a low cross-validation accuracy of `{python} dummy_score`, indicating that the baseline model underfits and a more complex model is needed to accurately predict tea category.
+@tbl-dummy-score shows a low cross-validation accuracy of `{python} dummy_score`, indicating that the baseline model underfits and a more complex model is needed to accurately predict tea category. Because the baseline never predicts any other category, every model that follows is judged by how far it improves on this score.
 
 ## Single-Feature Model: Decision Tree (Caffeine Level Only)
 

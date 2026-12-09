@@ -4,7 +4,7 @@
 
 -   **TA, Milestone 1:** 
    - `CODE_OF_CONDUCT.md`: Updated overall format to make it more structured and explicit on what are acceptable and unacceptable behaviours. Expanded Consequences and Reporting section to be more structured.
-   - 
+   - Summary sections: Updated both in `tea-category-predictor.qmd` and `README.md` to be one paragraph, removed list-like sentences, reordered and split long sentences.
 -   **Peer review (reviewer: @MasterJJJJ):** The statement that it always predicts oolong could be revised.
     Change "always" to "usually" in branch.
 - **Peer review (reviewer: @MasterJJJJ):** Updated NaN in table.

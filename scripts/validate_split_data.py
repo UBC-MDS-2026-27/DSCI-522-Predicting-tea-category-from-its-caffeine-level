@@ -3,7 +3,10 @@ Validate the Chinese Tea Dataset, and split the validated data into a training a
 
 Read the raw data, run 11 data validation checks, then write the train and test set into a specified folder path.
 Every failed check stops the script before any data is written, because a problem in the raw data needs human review before the next steps run.
-The exception is the target-correlation warning in check 10: oxidation is expected to track tea category, so a strong link is reported without stopping the script.
+There are two exceptions, which only print a warning:
+- Check 6: teas listed more than once under different spellings of the same name are reported,
+  and only the first listing of each tea is kept.
+- Check 10: oxidation is expected to track tea category, so a strong link is reported without stopping the script.
 """
 
 from pathlib import Path
@@ -12,6 +15,10 @@ import click
 import pandas as pd
 import pandera.pandas as pa
 from sklearn.model_selection import train_test_split
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from src.drop_duplicate_teas import drop_duplicate_teas
 
 # Expected feature values referenced from https://chinatea.house/dataset/
 FEATURES = ["caffeine_level", "body", "oxidation_level"]
@@ -51,13 +58,14 @@ def encode_features(df):
         encoded[col] = encoded[col].map({level: i for i, level in enumerate(levels)})
     return encoded
 
-def data_validation_presplit(raw_data): 
+
+def data_validation_presplit(raw_data):
     """
     Read the raw tea data and run the validation checks that use the full dataset.
 
     Runs checks 1-9: file format, required columns, empty rows, missing
-    values, data types, duplicate ids, oxidation range, category levels,
-    and a minimum number of rows per tea category.
+    values, data types, duplicate ids and duplicate teas, oxidation range,
+    category levels, and a minimum number of rows per tea category.
 
     Parameters
     ----------
@@ -67,7 +75,8 @@ def data_validation_presplit(raw_data):
     Returns
     -------
     pandas.DataFrame
-        The validated data, limited to the columns in ``COLUMNS``.
+        The validated data with duplicate teas removed, limited to the
+        columns in ``COLUMNS``.
 
     Raises
     ------
@@ -84,14 +93,15 @@ def data_validation_presplit(raw_data):
         raise click.ClickException(f"{raw_data} is not a comma-separated file: {e}")
 
     # Check 2: Correct column names, at the minimum the data has the columns we need
-    missing_columns = set(COLUMNS) - set(data.columns)
+    missing_columns = set(COLUMNS + [NAME_COLUMN]) - set(data.columns)
     if missing_columns:
         raise click.ClickException(f"Data is missing these columns: {missing_columns}")
-    
-    data = data[COLUMNS]
+
+    # Keep the name column for now, to find duplicate teas in check 6
+    data = data[COLUMNS + [NAME_COLUMN]]
 
     # Check 3: No empty observations
-    empty_rows = data.index[data.drop(columns="id", errors="ignore").isna().all(axis="columns")]
+    empty_rows = data.index[data.drop(columns=["id", NAME_COLUMN]).isna().all(axis="columns")]
     if not empty_rows.empty:
         raise click.ClickException(
             "Empty rows found on these lines of the file: "
@@ -111,7 +121,7 @@ def data_validation_presplit(raw_data):
     schema = pa.DataFrameSchema(
         {
             # Check 5: correct data types (str for id/labels, float for oxidation)
-            # Check 6: no duplicate observations (the same tea listed twice)
+            # Check 6a: no duplicate ids
             "id": pa.Column(str, missing_check, unique=True, nullable=True),
             # Check 8: correct category levels
             "category": pa.Column(
@@ -127,11 +137,12 @@ def data_validation_presplit(raw_data):
             "oxidation_level": pa.Column(
                 float, [missing_check, pa.Check.between(low, high)], nullable=True, coerce=True
             ),
+            NAME_COLUMN: pa.Column(str, missing_check, nullable=True),
         },
         strict=True,
         ordered=True,
     )
-    
+
     # lazy=True: run all the checks and report every failure, not only the first
     try:
         data = schema.validate(data, lazy=True)
@@ -141,8 +152,13 @@ def data_validation_presplit(raw_data):
             f"The raw data failed validation:\n{failures.to_string(index=False)}"
         )
 
+    # Check 6b: no duplicate teas (the same tea listed twice under different spellings)
+    # Warn and keep the first listing, then drop the name column, which isn't a feature
+    data = drop_duplicate_teas(data).drop(columns=NAME_COLUMN)
+
     # Check 9: Target/response variable follows expected distribution
     # Stop if any category has fewer than 2 rows, since the stratified split needs at least 2 per tea category
+    # This runs after duplicates are removed, so it counts each tea once
     class_counts = data["category"].value_counts().reindex(TEA_CATEGORIES, fill_value=0)
     if class_counts.min() < MIN_CLASS_COUNT:
         raise click.ClickException(
@@ -311,10 +327,10 @@ def main(raw_data, write_to, seed):
     Validate the Chinese Tea Dataset and save stratified train/test splits.
 
     \f
-    Runs the pre-split validation checks (1-9), splits the data 80/20
-    stratified by tea category, runs the post-split correlation checks
-    (10-11) on the training set, and writes both sets to ``write_to``.
-    No files are written if any check fails.
+    Runs the pre-split validation checks (1-9), removes duplicate teas,
+    splits the data 80/20 stratified by tea category, runs the post-split
+    correlation checks (10-11) on the training set, and writes both sets
+    to ``write_to``. No files are written if any check fails.
 
     Parameters
     ----------
@@ -339,6 +355,6 @@ def main(raw_data, write_to, seed):
     tea_train, tea_test = data_split(validated_data, seed)
     data_validation_postsplit(tea_train)
     export_datasets(tea_train, tea_test, write_to)
-    
+
 if __name__ == "__main__":
     main()

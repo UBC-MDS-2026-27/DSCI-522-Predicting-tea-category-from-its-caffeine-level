@@ -18,7 +18,7 @@ from sklearn.model_selection import train_test_split
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from src.drop_duplicate_teas import drop_duplicate_teas
+from src.drop_duplicate_teas import drop_duplicate_teas, NAME_COLUMN
 
 # Expected feature values referenced from https://chinatea.house/dataset/
 FEATURES = ["caffeine_level", "body", "oxidation_level"]

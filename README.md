@@ -6,7 +6,7 @@ Authors: **Clarissa Nada Dahjan, Julia Gorospe, Kangju Sun, Yingwen Liu**
 
 ## Summary
 
-We used the [Chinese Tea Dataset](https://chinatea.house/dataset/) to ask whether a Chinese tea's caffiene level can predict its category. The dataset describes 136 Chinese teas, and we compared three classifiers: a baseline that always predicts the most common category, a decision tree that uses only caffeine level (low / moderate / high), and a decision tree that also uses body and oxidation levels as features. Using a 3-fold cross-validation on the traiing data, the baseline reached 25.9% accuracy and the caffeine-only model had an accuracy of 44.4%. Adding body and oxidation level as feartures increased its accuracy to 88.0%, reaching 78.6% on the test set. From this, we see that caffeine level alone does a poor job of telling tea categories apart, mostly because most teas are labelled with "moderate" caffeine levels in this data set. 
+In this project we ask whether a Chinese tea's caffeine level can predict its category: green, white, yellow, oolong, black, dark, pu'er or scented tea. Shops and drinkers often treat tea type as a guide to caffeine. So if the category can't be recovered from caffeine, that rule of thumb is unreliable, and people limiting caffeine should not rely on tea type alone. Using [the Chinese Tea Dataset](https://chinatea.house/dataset/), which describes 136 named Chinese teas, we train a decision tree classifier with caffeine level (low, moderate or high) as its only predictor. We compare it against two models: a baseline that always predicts the most common category (oolong, 25% of teas), and a decision tree that uses caffeine level, body and oxidation level. We found that the caffeine-only tree reached a cross-validation accuracy of 40.7%, only slightly above the baseline's 25%. The three-feature tree performed best, with 88.0% cross-validation accuracy and 75.0% accuracy on the held-out test set. The analysis has several limits. Caffeine is recorded as a coarse three-level label rather than a measured amount, and most teas (69%) are labelled "moderate". The dataset is also small, two categories are rare (4 yellow and 9 dark teas), and several teas appear twice under different spellings. 
 
 ## Report
 
@@ -25,6 +25,18 @@ This installs uv, Quarto, and Python with the packages listed in [`pyproject.tom
 Before continuing, check the [Dependencies](#dependencies) section for how this project uses Docker and Docker images.
 
 If this is your first time running the project, install and start [Docker](https://docs.docker.com/engine/install/) or [Docker Desktop](https://docs.docker.com/desktop/).
+
+### Before you start: install and start Docker
+
+You only need to do this once per computer. You also need [Git](https://git-scm.com/downloads) to clone the repository.
+
+**On Mac or Windows:**
+
+1. Download and install [Docker Desktop](https://docs.docker.com/desktop/) for your operating system. On Windows, let the installer turn on WSL 2 if it asks, and restart your computer if prompted.
+2. Open Docker Desktop and accept the terms of service. You can skip signing in.
+3. Wait until the status in the bottom-left corner of the Docker Desktop window shows **Engine running**. This can take a minute the first time. Docker Desktop must stay open while you run the commands below.
+
+### After Docker set up
 
 Then, clone this repository and move into it:
 

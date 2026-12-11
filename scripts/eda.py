@@ -9,86 +9,13 @@ from pathlib import Path
 
 import click
 import os
+import sys
+
 import pandas as pd
-import altair as alt
 
-
-# table design
-def summary_table(tea_data):
-    """
-    Summary statistics by tea category for caffeine level, tea body, and oxidation level.
-    
-    Parameters
-    ----------
-    tea_data : str
-        dataframe containing processed training data from the Chinese tea dataset
-
-    Returns
-    -------
-    summary_table : pandas dataframe
-        summary table with 5 columns
-
-    Examples
-    --------
-    summary_table(tea_train)
-
-    """
-    table = (
-            tea_data.groupby("category", as_index=False)
-                .agg(
-                    count=("category", "size"),
-                    most_frequent_caffeine=("caffeine_level", lambda x: x.mode().iloc[0]),
-                    most_frequent_body=("body", lambda x: x.mode().iloc[0]),
-                    mean_oxidation=("oxidation_level", "mean"),
-                )
-                .round({"mean_oxidation": 3})
-        )
-    return table
-
-# figure design
-def distribution_plot(tea_data):
-    """
-    Bivariate distribution plot (circle chart) of frequency of caffeine level and tea category.
-    
-    Parameters
-    ----------
-    tea_data : str
-        dataframe containing processed training data from the Chinese tea dataset
-
-    Returns
-    -------
-    chart : altair plot object
-        bubble chart of frequency of tea category by caffeine level
-
-    Examples
-    --------
-    distribution_plot(tea_train)
-
-    """
-    caffeine_level_order = ["low", "moderate", "high"]
-    chart = (
-        alt.Chart(tea_data, width = 120, height = 200)
-        .mark_circle()
-        .encode(
-            x=alt.X(
-                "caffeine_level:N",
-                title="Caffeine Level",
-                sort=caffeine_level_order,
-                axis=alt.Axis(labelAngle=0),
-            ),
-            y=alt.Y("category:N", title="Tea Category"),
-            size=alt.Size(
-                "count():Q",
-                title="Number of Teas",
-                scale=alt.Scale(range=[50, 500]),
-            ),
-            color=alt.Color("category:N", legend=None),
-        )
-        .properties(
-            title="Tea Category Distribution by Caffeine Level",
-        )
-    )
-    return chart
+sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
+from src.eda_summary import summary_table
+from src.eda_figure import distribution_plot
 
 @click.command()
 @click.option(

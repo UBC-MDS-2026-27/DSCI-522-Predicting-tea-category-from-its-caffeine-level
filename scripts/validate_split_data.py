@@ -7,6 +7,10 @@ There are two exceptions, which only print a warning:
 - Check 6: teas listed more than once under different spellings of the same name are reported,
   and only the first listing of each tea is kept.
 - Check 10: oxidation is expected to track tea category, so a strong link is reported without stopping the script.
+There are two exceptions, which only print a warning:
+- Check 6: teas listed more than once under different spellings of the same name are reported,
+  and only the first listing of each tea is kept.
+- Check 10: oxidation is expected to track tea category, so a strong link is reported without stopping the script.
 """
 
 from pathlib import Path
@@ -15,6 +19,10 @@ import click
 import pandas as pd
 import pandera.pandas as pa
 from sklearn.model_selection import train_test_split
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from src.drop_duplicate_teas import drop_duplicate_teas, NAME_COLUMN
 
 # Expected feature values referenced from https://chinatea.house/dataset/
 FEATURES = ["caffeine_level", "body", "oxidation_level"]
@@ -57,103 +65,14 @@ def encode_features(df):
         encoded[col] = encoded[col].map({level: i for i, level in enumerate(levels)})
     return encoded
 
-# Helper function to help with finding duplicate teas
-def normalize_names(names):
-    """
-    Turn tea names into keys that are the same for different spellings.
-
-    Each key is lowercase, has no diacritics (e.g. ``"ǔ"`` -> ``"u"``), has no
-    punctuation, and has single spaces between words. Apostrophes are removed
-    without a space, so ``"Pu'er"`` and ``"Puer"`` give the same key; other
-    punctuation becomes a space, so ``"Da-Hong-Pao"`` and ``"Da Hong Pao"`` do too.
-
-    Parameters
-    ----------
-    names : pandas.Series
-        Tea names in English.
-
-    Returns
-    -------
-    pandas.Series
-        The normalized name keys, with the same index as ``names``.
-
-    Examples
-    --------
-    >>> normalize_names(pd.Series(["  Xī Hú  Lóngjǐng ", "Pu'er"])).tolist()
-    ['xi hu longjing', 'puer']
-    """
-    return (
-        names.astype(str)
-        # Split letters from their accents ("ǐ" -> "i" + accent)...
-        .str.normalize("NFKD")
-        # ...then drop the accents, which are the only non-ASCII characters left
-        .str.encode("ascii", errors="ignore")
-        .str.decode("ascii")
-        .str.lower()
-        .str.replace(r"['`]", "", regex=True)
-        .str.replace(r"[^a-z0-9\s]", " ", regex=True)
-        .str.replace(r"\s+", " ", regex=True)
-        .str.strip()
-    )
-
-def drop_duplicate_teas(data):
-    """
-    Find teas listed more than once, warn about them and keep the first listing.
-
-    Two rows are the same tea when their names give the same key from
-    ``normalize_names``. Every row in a duplicate group is printed in the
-    warning, so the duplicates can be checked by hand.
-
-    Parameters
-    ----------
-    data : pandas.DataFrame
-        Data containing ``NAME_COLUMN``.
-
-    Returns
-    -------
-    pandas.DataFrame
-        The data with only the first row of each duplicate group kept.
-
-    Raises
-    ------
-    click.ClickException
-        If two listings of the same tea have different tea categories,
-        because then it isn't clear which label is right.
-    """
-    name_key = normalize_names(data[NAME_COLUMN])
-    is_duplicate = name_key.duplicated(keep=False)
-    if not is_duplicate.any():
-        return data
-
-    duplicates = data[is_duplicate].assign(name_key=name_key[is_duplicate]).sort_values("name_key")
-
-    # The same tea can't belong to two categories
-    conflicting = duplicates.groupby("name_key")["category"].nunique()
-    conflicting = conflicting[conflicting > 1]
-    if not conflicting.empty:
-        raise click.ClickException(
-            "These teas are listed more than once with different tea categories:\n"
-            + duplicates.loc[
-                duplicates["name_key"].isin(conflicting.index), ["id", NAME_COLUMN, "category"]
-            ].to_string(index=False)
-        )
-
-    n_dropped = int(name_key.duplicated(keep="first").sum())
-    click.secho(
-        f"Warning: {n_dropped} duplicate teas found and removed "
-        f"({duplicates['name_key'].nunique()} teas were listed more than once). "
-        "The first listing of each tea is kept:\n"
-        f"{duplicates[['id', NAME_COLUMN, 'category']].to_string(index=False)}",
-        fg="yellow",
-        err=True,
-    )
-    return data[~name_key.duplicated(keep="first")]
 
 def data_validation_presplit(raw_data):
     """
     Read the raw tea data and run the validation checks that use the full dataset.
 
     Runs checks 1-9: file format, required columns, empty rows, missing
+    values, data types, duplicate ids and duplicate teas, oxidation range,
+    category levels, and a minimum number of rows per tea category.
     values, data types, duplicate ids and duplicate teas, oxidation range,
     category levels, and a minimum number of rows per tea category.
 
@@ -165,6 +84,8 @@ def data_validation_presplit(raw_data):
     Returns
     -------
     pandas.DataFrame
+        The validated data with duplicate teas removed, limited to the
+        columns in ``COLUMNS``.
         The validated data with duplicate teas removed, limited to the
         columns in ``COLUMNS``.
 
@@ -184,13 +105,18 @@ def data_validation_presplit(raw_data):
 
     # Check 2: Correct column names, at the minimum the data has the columns we need
     missing_columns = set(COLUMNS + [NAME_COLUMN]) - set(data.columns)
+    missing_columns = set(COLUMNS + [NAME_COLUMN]) - set(data.columns)
     if missing_columns:
         raise click.ClickException(f"Data is missing these columns: {missing_columns}")
 
     # Keep the name column for now, to find duplicate teas in check 6
     data = data[COLUMNS + [NAME_COLUMN]]
 
+    # Keep the name column for now, to find duplicate teas in check 6
+    data = data[COLUMNS + [NAME_COLUMN]]
+
     # Check 3: No empty observations
+    empty_rows = data.index[data.drop(columns=["id", NAME_COLUMN]).isna().all(axis="columns")]
     empty_rows = data.index[data.drop(columns=["id", NAME_COLUMN]).isna().all(axis="columns")]
     if not empty_rows.empty:
         raise click.ClickException(
@@ -212,6 +138,7 @@ def data_validation_presplit(raw_data):
         {
             # Check 5: correct data types (str for id/labels, float for oxidation)
             # Check 6a: no duplicate ids
+            # Check 6a: no duplicate ids
             "id": pa.Column(str, missing_check, unique=True, nullable=True),
             # Check 8: correct category levels
             "category": pa.Column(
@@ -228,10 +155,12 @@ def data_validation_presplit(raw_data):
                 float, [missing_check, pa.Check.between(low, high)], nullable=True, coerce=True
             ),
             NAME_COLUMN: pa.Column(str, missing_check, nullable=True),
+            NAME_COLUMN: pa.Column(str, missing_check, nullable=True),
         },
         strict=True,
         ordered=True,
     )
+
 
     # lazy=True: run all the checks and report every failure, not only the first
     try:
@@ -246,8 +175,13 @@ def data_validation_presplit(raw_data):
     # Warn and keep the first listing, then drop the name column, which isn't a feature
     data = drop_duplicate_teas(data).drop(columns=NAME_COLUMN)
 
+    # Check 6b: no duplicate teas (the same tea listed twice under different spellings)
+    # Warn and keep the first listing, then drop the name column, which isn't a feature
+    data = drop_duplicate_teas(data).drop(columns=NAME_COLUMN)
+
     # Check 9: Target/response variable follows expected distribution
     # Stop if any category has fewer than 2 rows, since the stratified split needs at least 2 per tea category
+    # This runs after duplicates are removed, so it counts each tea once
     # This runs after duplicates are removed, so it counts each tea once
     class_counts = data["category"].value_counts().reindex(TEA_CATEGORIES, fill_value=0)
     if class_counts.min() < MIN_CLASS_COUNT:
@@ -421,6 +355,10 @@ def main(raw_data, write_to, seed):
     splits the data 80/20 stratified by tea category, runs the post-split
     correlation checks (10-11) on the training set, and writes both sets
     to ``write_to``. No files are written if any check fails.
+    Runs the pre-split validation checks (1-9), removes duplicate teas,
+    splits the data 80/20 stratified by tea category, runs the post-split
+    correlation checks (10-11) on the training set, and writes both sets
+    to ``write_to``. No files are written if any check fails.
 
     Parameters
     ----------
@@ -445,6 +383,7 @@ def main(raw_data, write_to, seed):
     tea_train, tea_test = data_split(validated_data, seed)
     data_validation_postsplit(tea_train)
     export_datasets(tea_train, tea_test, write_to)
+
 
 if __name__ == "__main__":
     main()

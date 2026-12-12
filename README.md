@@ -53,47 +53,70 @@ docker compose pull
 
 ### 3. Run the analysis
 
-The analysis is split into five scripts. Run them in this order, because each script reads files that an earlier one wrote. Each command is one line, so it works in any terminal on Mac, Windows and Linux. Because of `--rm`, the container is removed by itself when a command finishes, so there is nothing to stop afterwards.
-
-First, download the raw data from the [Chinese Tea Dataset](https://chinatea.house/dataset/) (you need an internet connection). If `data/raw/chinese-tea-dataset.csv` already exists, the script skips the download:
+The repository root contains a `Makefile` that runs the complete pipeline, tracks which files have changed, and copies the rendered HTML report into `docs/index.html` for GitHub Pages. Run Make inside the project container:
 
 ``` bash
-docker compose run --rm analysis-env uv run python scripts/download_data.py --url https://chinatea.house/data/chinese-tea-dataset.csv --write-to data/raw
+docker compose run --rm analysis-env make all
 ```
 
-Next, validate the data and split them into training and test sets. If the data fail a validation check, this script stops with an error:
+Make will download and validate the data, generate the EDA outputs, fit and evaluate the models, render the report, and publish `docs/index.html`. Because the rules use real file dependencies, Make reruns only downstream steps whose inputs or scripts have changed. To run the published report update by itself:
 
 ``` bash
-docker compose run --rm analysis-env uv run python scripts/validate_split_data.py --raw-data data/raw/chinese-tea-dataset.csv --write-to data/processed --seed 522
+docker compose run --rm analysis-env make publish
+```
+
+To remove generated pipeline artifacts and start fresh, use:
+
+``` bash
+docker compose run --rm analysis-env make clean
+```
+
+`make clean` preserves the `docs/` directory (and GitHub Pages configuration such as `.nojekyll`) while removing generated report and pipeline files. After cleaning, `make all` rebuilds and republishes everything.
+
+### 4. (Optional) Run the analysis step by step
+
+Alternatively, use the Makefile targets to generate the pipeline outputs one stage at a time:
+
+First, download the raw data from the [Chinese Tea Dataset](https://chinatea.house/dataset/) (you need an internet connection). If `data/raw/chinese-tea-dataset.csv` already exists, Make skips the download:
+
+``` bash
+docker compose run --rm analysis-env make data/raw/chinese-tea-dataset.csv
+```
+
+Next, validate the data and split it into training and test sets:
+
+``` bash
+docker compose run --rm analysis-env make data/processed/tea_train.csv
 ```
 
 Then make the summary table and figure for the exploratory data analysis:
 
 ``` bash
-docker compose run --rm analysis-env uv run python scripts/eda.py --train-data data/processed/tea_train.csv --write-table-to results/tables --write-figure-to results/figures
+docker compose run --rm analysis-env make results/tables/eda_summary_table.csv
 ```
 
-Fit the baseline and the two decision tree models, compare them with cross-validation, and score the best model on the test data:
+Fit the baseline and the two decision tree models, compare them with cross-validation, and save the best model result:
 
 ``` bash
-docker compose run --rm analysis-env uv run python scripts/analyze_model.py --load-train data/processed/tea_train.csv --load-test data/processed/tea_test.csv --output results
+docker compose run --rm analysis-env make results/tables/model_result.csv
 ```
 
-Finally, make the result figures and the confusion matrices from the saved models:
+Make the result figures and confusion matrices from the saved models:
 
 ``` bash
-docker compose run --rm analysis-env uv run python scripts/get_result.py --load-train data/processed/tea_train.csv --load-score results/tables/model_result.csv --output results
+docker compose run --rm analysis-env make results/tables/full_confusion_matrix.csv
 ```
 
-The scripts replace the files in `data/` and `results/`. To see what the arguments of a script mean, run it with `--help`.
+The scripts replace the files in `data/` and `results/`. Make reruns a stage only when one of that stage's input data or scripts has changed. To see what arguments a script accepts, run it with `--help`.
 
-### 4. Render the report
+Finally, render and publish the report:
 
 ``` bash
-docker compose run --rm analysis-env uv run quarto render
+docker compose run --rm analysis-env make analysis/tea-category-predictor.html
+docker compose run --rm analysis-env make publish
 ```
 
-The report shows the figures and tables in `results/` and computes nothing itself, so run step 3 first. It is written to `analysis/tea-category-predictor.html` and `analysis/tea-category-predictor.pdf`, replacing the versions in this repository.
+The report shows the figures and tables in `results/` and computes nothing itself. It is written to `analysis/tea-category-predictor.html` and `analysis/tea-category-predictor.pdf`, replacing the versions in this repository.
 
 
 ## Contributing

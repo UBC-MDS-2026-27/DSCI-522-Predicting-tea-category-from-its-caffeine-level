@@ -93,13 +93,57 @@ docker compose pull
 
 Then merge the branch into `main` in a Pull Request.
 
-## Publishing the report
+## Adding a function
 
-The report on GitHub Pages is a copy of the rendered report in `docs/index.html`. Each time you re-render the report, copy it there again, commit, and push: 
+Reusable code lives in functions in the `src/` folder, and each function has tests in the `tests/` folder. Scripts in `scripts/` import these functions instead of repeating code. To add one, work on a new branch inside the container:
+
+1. Create `src/<function_name>.py` and write the function there. Give it a docstring that explains what it does, its parameters, what it returns, and any errors it raises.
+2. Create `tests/test_<function_name>.py` with tests for the function. Cover the expected case, edge cases (e.g. an empty data frame), and wrong input that should raise an error.
+3. Run the tests from the root of the repository and make sure they all pass:
 
 ``` bash
-cp analysis/tea-category-predictor.html docs/index.html
+pytest tests/
 ```
+
+4. Import the function where you need it, for example in a script:
+
+``` python
+from src.<function_name> import <function_name>
+```
+
+5. Re-run the analysis with Make (see below) to check that everything still works, then commit the function, its tests, and any scripts you changed together.
+
+If your function needs a new package, add it in a separate branch first (see **Adding or updating a package**).
+
+## Running the analysis and publishing the report with Make
+
+The `Makefile` runs every step of the analysis in order, from downloading the data to rendering the report, and only re-runs the steps whose inputs have changed. Run these commands inside the container, from the root of the repository.
+
+To run the whole analysis and render the report:
+
+``` bash
+make all
+```
+
+To delete everything the analysis made (data, figures, tables, models, and the rendered report) so you can start from a clean state:
+
+``` bash
+make clean
+```
+
+The report on GitHub Pages is served from `docs/index.html`. `make all` renders `analysis/tea-category-predictor.html` and copies it to `docs/index.html`, so you do not need to copy it by hand. To publish a new version of the report:
+
+1. Run a clean build, so the report reflects the current code and data:
+
+``` bash
+make clean
+make all
+```
+
+2. Open `docs/index.html` and check that the report looks right.
+3. Commit `docs/index.html` with your other changes, push, and open a Pull Request. GitHub Pages updates once the Pull Request is merged into `main`.
+
+If you add a new script or output to the analysis, add a rule for it in the `Makefile` that lists its inputs as dependencies, so Make knows when to re-run it.
 
 ## Reporting Bugs or Suggesting Changes
 

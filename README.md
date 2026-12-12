@@ -71,7 +71,7 @@ To remove generated pipeline artifacts and start fresh, use:
 docker compose run --rm analysis-env make clean
 ```
 
-`make clean` preserves the `docs/` directory (and GitHub Pages configuration such as `.nojekyll`) while removing generated report and pipeline files. After cleaning, `make all` rebuilds and republishes everything.
+After cleaning, `make all` rebuilds and republishes everything.
 
 ### 4. (Optional) Run the analysis step by step
 

@@ -9,11 +9,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from src.drop_duplicate_teas import NAME_COLUMN, normalize_names
 
 
-def make_teas(rows):
-    """Build mock tea data from (id, name, category) tuples."""
-    return pd.DataFrame(rows, columns=["id", NAME_COLUMN, "category"])
-
-
 def test_normalize_names_removes_accents_case_and_extra_spaces():
     names = pd.Series(["  Xī Hú  Lóngjǐng ", "TIEGUANYIN"])
     assert normalize_names(names).tolist() == ["xi hu longjing", "tieguanyin"]

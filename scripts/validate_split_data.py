@@ -175,10 +175,6 @@ def data_validation_presplit(raw_data):
     # Warn and keep the first listing, then drop the name column, which isn't a feature
     data = drop_duplicate_teas(data).drop(columns=NAME_COLUMN)
 
-    # Check 6b: no duplicate teas (the same tea listed twice under different spellings)
-    # Warn and keep the first listing, then drop the name column, which isn't a feature
-    data = drop_duplicate_teas(data).drop(columns=NAME_COLUMN)
-
     # Check 9: Target/response variable follows expected distribution
     # Stop if any category has fewer than 2 rows, since the stratified split needs at least 2 per tea category
     # This runs after duplicates are removed, so it counts each tea once

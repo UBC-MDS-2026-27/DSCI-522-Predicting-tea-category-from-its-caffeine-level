@@ -44,5 +44,5 @@ clean:
 	rm -rf data/processed/
 	rm -rf results/
 	rm -rf analysis/tea-category-predictor.html analysis/tea-category-predictor.pdf analysis/tea-category-predictor_files
-	rm -rf docs/index.html .quarto
-	rm -rf docs/.nojekyll
+	rm -rf docs/ 
+	rm -rf .quarto

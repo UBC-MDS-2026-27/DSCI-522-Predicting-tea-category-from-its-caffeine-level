@@ -2,14 +2,25 @@
 # https://github.com/UBC-MDS/DSCI_522_project-template-breast-cancer-predictor/blob/main/_quarto.yml
 
 project:
+  type: website
+  output-dir: docs
   execute-dir: project # to fix relative file path problems
   render:
     - analysis/*.qmd
+    - reports/*.qmd
 
 execute:
   echo: false
 
 bibliography: references.bib
+
+website:
+  navbar:
+    left:
+      - href: index.html
+        text: Home
+      - href: analysis/tea-category-predictor.html
+        text: Report
 
 format:
   html:

@@ -1,7 +1,7 @@
 .DS_Store
 .venv/
 .Rhistory
-.quarto
+.quarto/
 /.quarto/
 **/*.quarto_ipynb
 */__pycache__

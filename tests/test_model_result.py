@@ -78,3 +78,29 @@ def test_model_result_with_toy_data(toy_tea_data):
     assert results.best_model_name in results.models
     assert "Test Score" in results.scores[results.best_model_name]
     assert 0 <= results.scores[results.best_model_name]["Test Score"] <= 1
+
+def test_model_result_before_fitting_is_edge_case(toy_tea_data):
+    """test_best_model should safely do nothing before a model is fitted."""
+    _, test = toy_tea_data
+    results = ModelResult(cv=2, scoring="accuracy", random_state=522)
+
+    results.test_best_model(
+        test.drop(columns="category"),
+        test["category"],
+    )
+
+    assert results.best_model_name is None
+    assert results.scores == {}
+    assert results.models == {}
+
+
+def test_model_result_rejects_too_many_cv_folds(toy_tea_data):
+    """Too many folds for the available observations should raise an error."""
+    train, _ = toy_tea_data
+    results = ModelResult(cv=20, scoring="accuracy", random_state=522)
+
+    with pytest.raises(ValueError):
+        results.fit_decision_tree(
+            train.drop(columns="category"),
+            train["category"],
+        )

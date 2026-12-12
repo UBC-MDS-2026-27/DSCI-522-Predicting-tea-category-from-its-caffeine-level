@@ -23,6 +23,7 @@ format:
 
   # PDF via Typst, which comes with Quarto
   typst:
+    toc: true
     # png figures for the PDF
     fig-format: png
     # shrink figures and tables to fit the page

@@ -8,6 +8,6 @@ format: html
 - [**Clarissa Nada Dahjan**](https://github.com/clarissaxnada): Originally from Indonesia, I came to Canada to pursue my Bachelor’s degree in Mathematics at UBC in 2019. After graduating, I worked as a data analyst and developer at an oil and gas tech company based in North Vancouver, where I focused on pipelining raw data into shareable reports we send out to clients and to research institutions. I came back to UBC to pursue a Masters in Data Science because I believe that the technical skills we can gain from the program will strengthen our knowledge and abilities to process and interpret statistical findings to advance the general public’s knowledge.
 - [**Julia Gorospe**](https://github.com/JASGorospe)
 - [**Kangju Sun**](https://github.com/KangjuSun)
-- [**Yingwen Liu**](https://github.com/Xilillusion): 
+- [**Yingwen Liu**](https://github.com/Xilillusion): I used to be a vibe coder like you. Then I took an arrow in the MDS at UBC
 
 This project investigates whether caffeine level can predict the category of Chinese tea.

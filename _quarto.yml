@@ -6,21 +6,28 @@ project:
   output-dir: docs
   execute-dir: project # to fix relative file path problems
   render:
-    - analysis/*.qmd
+    - index.qmd
+    - about.qmd
     - reports/*.qmd
 
 execute:
   echo: false
 
-bibliography: references.bib
+bibliography: reports/references.bib
 
 website:
   navbar:
     left:
-      - href: index.html
+      - href: index.qmd
         text: Home
-      - href: analysis/tea-category-predictor.html
+      - href: reports/tea-category-predictor.qmd
         text: Report
+      - href: about.qmd
+        text: About
+    right:
+      - icon: github
+        href: https://github.com/UBC-MDS-2026-27/DSCI-522-Predicting-tea-category-from-its-caffeine-level
+        aria-label: GitHub repository
 
 format:
   html:
@@ -29,7 +36,7 @@ format:
     format-links:
       - html
       - text: PDF
-        href: https://github.com/UBC-MDS-2026-27/DSCI-522-Predicting-tea-category-from-its-caffeine-level/blob/main/analysis/tea-category-predictor.pdf
+        href: https://ubc-mds-2026-27.github.io/DSCI-522-Predicting-tea-category-from-its-caffeine-level/reports/tea-category-predictor.pdf
         icon: file-pdf
 
   # PDF via Typst, which comes with Quarto

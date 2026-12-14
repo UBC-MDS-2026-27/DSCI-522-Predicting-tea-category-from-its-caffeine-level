@@ -10,7 +10,7 @@ In this project we ask whether a Chinese tea's caffeine level can predict its ca
 
 ## Report
 
-The final report can be found [here in PDF format](analysis/tea-category-predictor.pdf).
+The final report is available in [HTML format](https://ubc-mds-2026-27.github.io/DSCI-522-Predicting-tea-category-from-its-caffeine-level/reports/tea-category-predictor.html) and [PDF format](https://ubc-mds-2026-27.github.io/DSCI-522-Predicting-tea-category-from-its-caffeine-level/reports/tea-category-predictor.pdf).
 
 Also available online at [GitHub Pages](https://ubc-mds-2026-27.github.io/DSCI-522-Predicting-tea-category-from-its-caffeine-level/).
 
@@ -65,13 +65,15 @@ docker compose pull
 
 ### 3. Run the analysis
 
-The repository root contains a `Makefile` that runs the complete pipeline, tracks which files have changed, and copies the rendered HTML report into `docs/index.html` for GitHub Pages. Run Make inside the project container:
+The repository root contains a `Makefile` that runs the complete pipeline, tracks which files have changed, and renders the complete Quarto website into `docs/`. This includes `docs/index.html`, `docs/about.html`, and the report in HTML and PDF formats under `docs/reports/`. Because the rules use real file dependencies, Make reruns only downstream steps whose inputs or scripts have changed.
+
+To build the complete website directly:
 
 ``` bash
 docker compose run --rm analysis-env make all
 ```
 
-Make will download and validate the data, generate the EDA outputs, fit and evaluate the models, render the report, and publish `docs/index.html`. Because the rules use real file dependencies, Make reruns only downstream steps whose inputs or scripts have changed. To run the published report update by itself:
+To rebuild only the website after analysis outputs already exist:
 
 ``` bash
 docker compose run --rm analysis-env make publish
@@ -119,16 +121,15 @@ Make the result figures and confusion matrices from the saved models:
 docker compose run --rm analysis-env make results/tables/full_confusion_matrix.csv
 ```
 
-The scripts replace the files in `data/` and `results/`. Make reruns a stage only when one of that stage's input data or scripts has changed. To see what arguments a script accepts, run it with `--help`.
+The scripts replace the files in `data/` and `results/`. Make reruns a stage only when one of that stage's input data or scripts have changed. To see what arguments a script accepts, run it with `--help`.
 
-Finally, render and publish the report:
+Finally, render and publish the complete website:
 
 ``` bash
-docker compose run --rm analysis-env make analysis/tea-category-predictor.html
 docker compose run --rm analysis-env make publish
 ```
 
-The report shows the figures and tables in `results/` and computes nothing itself. It is written to `analysis/tea-category-predictor.html` and `analysis/tea-category-predictor.pdf`, replacing the versions in this repository.
+The report shows the figures and tables in `results/` and computes nothing itself. It is rendered as part of the website into `docs/reports/tea-category-predictor.html` and `docs/reports/tea-category-predictor.pdf`, with the website copied into `docs/`.
 
 
 ## Running Tests
@@ -138,7 +139,7 @@ docker compose run --rm analysis-env uv run python -m pytest
 ```
 
 ## Contributing
-Please see [CONTRIBUTING.md](CONTRIBUTING.md) if you are interested in changing any part of this repository (e.g., update the analysis, the published report, or add a package).
+Please see [CONTRIBUTING.md](https://github.com/UBC-MDS-2026-27/DSCI-522-Predicting-tea-category-from-its-caffeine-level/blob/main/CONTRIBUTING.md) if you are interested in changing any part of this repository (e.g., update the analysis, the published report, or add a package).
 
 
 ## AI Usage Statement
@@ -154,7 +155,7 @@ Example prompts:
 
 ## License
 
-Code within the Tea Category Predictor report is licensed under the MIT License, and the report's contents are licensed under the CC BY-NC-ND 4.0. If reusing or mentioning contents in this report, please provide attribution and link to this repository. Please see our [license document](LICENSE.md) for more details
+Code within the Tea Category Predictor report is licensed under the MIT License, and the report's contents are licensed under the CC BY-NC-ND 4.0. If reusing or mentioning contents in this report, please provide attribution and link to this repository. Please see our [license document](https://github.com/UBC-MDS-2026-27/DSCI-522-Predicting-tea-category-from-its-caffeine-level/blob/main/LICENSE.md) for more details
 
 ## References
 Chen, L., Liu, F., Yang, Y., Tu, Z., Lin, J., Ye, Y., Xu, P. (2021). Oxygen-enriched fermentation improves the taste of black tea by reducing the bitter and astringent metabolites. *Food Research International, 148, Article 110613. Available from: https://doi.org/10.1016/j.foodres.2021.110613

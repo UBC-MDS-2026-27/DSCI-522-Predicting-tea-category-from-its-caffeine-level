@@ -1,4 +1,6 @@
-.PHONY: all publish
+.DELETE_ON_ERROR:
+# .PHONY targets are not tied to files.
+.PHONY: all publish clean
 all: publish
 
 # Download the raw CSV
@@ -21,7 +23,9 @@ results/tables/model_result.csv results/models/Dummy.pkl results/models/Caffeine
 results/figures/validation_accuracy_chart.png results/figures/caffeine_level_distribution_chart.png results/tables/confusion_matrix.csv results/tables/full_confusion_matrix.csv: data/processed/tea_train.csv results/tables/model_result.csv results/models/Dummy.pkl results/models/Caffeine-Only\ Decision\ Tree.pkl results/models/Full\ Decision\ Tree.pkl scripts/get_result.py
 	uv run python scripts/get_result.py --load-train data/processed/tea_train.csv --load-score results/tables/model_result.csv --output results
 
-analysis/tea-category-predictor.html analysis/tea-category-predictor.pdf: analysis/tea-category-predictor.qmd \
+# Render the whole Quarto website, including the report HTML and PDF.
+docs/index.html: _quarto.yml .nojekyll README.md index.qmd about.qmd \
+	reports/tea-category-predictor.qmd reports/references.bib \
 	results/tables/eda_summary_table.csv \
 	results/tables/model_result.csv \
 	results/tables/confusion_matrix.csv \
@@ -29,19 +33,17 @@ analysis/tea-category-predictor.html analysis/tea-category-predictor.pdf: analys
 	results/figures/caffeine_by_tea_category.png \
 	results/figures/validation_accuracy_chart.png \
 	results/figures/caffeine_level_distribution_chart.png
-	uv run quarto render analysis/tea-category-predictor.qmd
-
-# Publish the rendered HTML report
-docs/index.html: analysis/tea-category-predictor.html
-	mkdir -p docs
-	cp analysis/tea-category-predictor.html docs/index.html
+	uv run quarto render
 	touch docs/.nojekyll
 
 publish: docs/index.html
 
-# Remove generated pipeline artifacts while retaining the docs directory.
+# Remove all generated pipeline artifacts, including the complete docs directory.
 clean:
+	rm -rf data/raw/
 	rm -rf data/processed/
 	rm -rf results/
-	rm -rf analysis/tea-category-predictor.html analysis/tea-category-predictor.pdf analysis/tea-category-predictor_files
+	rm -rf docs/
 	rm -rf .quarto
+	rm -rf reports/tea-category-predictor_files
+	rm -rf reports/tea-category-predictor.html reports/tea-category-predictor.pdf
